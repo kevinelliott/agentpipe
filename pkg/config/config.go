@@ -6,6 +6,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strconv"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -42,6 +43,37 @@ type OrchestratorConfig struct {
 	InitialPrompt string `yaml:"initial_prompt"`
 	// Summary defines conversation summary generation settings
 	Summary SummaryConfig `yaml:"summary"`
+}
+
+// UnmarshalYAML accepts bare integer seconds alongside Go duration strings.
+func (c *OrchestratorConfig) UnmarshalYAML(node *yaml.Node) error {
+	type plain OrchestratorConfig
+	if node.Kind != yaml.MappingNode {
+		return node.Decode((*plain)(c))
+	}
+
+	// Copy before rewriting so aliases used in other parts of the YAML
+	// document retain their original types and values.
+	normalized := *node
+	normalized.Content = append([]*yaml.Node(nil), node.Content...)
+	for i := 0; i+1 < len(node.Content); i += 2 {
+		key, value := node.Content[i].Value, node.Content[i+1]
+		if (key != "turn_timeout" && key != "response_delay") || value.ShortTag() != "!!int" {
+			continue
+		}
+		var seconds int64
+		if err := value.Decode(&seconds); err != nil {
+			return fmt.Errorf("%s: %w", key, err)
+		}
+		replacement := *value
+		replacement.Kind = yaml.ScalarNode
+		replacement.Tag = "!!str"
+		replacement.Value = strconv.FormatInt(seconds, 10) + "s"
+		replacement.Alias = nil
+		normalized.Content[i+1] = &replacement
+	}
+
+	return normalized.Decode((*plain)(c))
 }
 
 // SummaryConfig defines conversation summary generation behavior.

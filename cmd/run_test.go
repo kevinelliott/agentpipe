@@ -2,8 +2,12 @@ package cmd
 
 import (
 	"testing"
+	"time"
+
+	"github.com/spf13/cobra"
 
 	"github.com/kevinelliott/agentpipe/pkg/agent"
+	"github.com/kevinelliott/agentpipe/pkg/config"
 )
 
 func TestParseAgentSpec(t *testing.T) {
@@ -507,4 +511,31 @@ func stringContains(s, substr string) bool {
 		}
 	}
 	return false
+}
+
+func TestTimingOverridesRequireExplicitFlags(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		args           []string
+		timeout, delay time.Duration
+	}{
+		{"no flags keeps YAML", nil, 45 * time.Second, 250 * time.Millisecond},
+		{"timeout only", []string{"--timeout", "30"}, 30 * time.Second, 250 * time.Millisecond},
+		{"delay only", []string{"--delay", "1"}, 45 * time.Second, time.Second},
+		{"both values", []string{"--timeout", "90", "--delay", "2"}, 90 * time.Second, 2 * time.Second},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			command := &cobra.Command{}
+			command.Flags().Int("timeout", 30, "")
+			command.Flags().Int("delay", 1, "")
+			if err := command.ParseFlags(tc.args); err != nil {
+				t.Fatal(err)
+			}
+			cfg := config.OrchestratorConfig{TurnTimeout: 45 * time.Second, ResponseDelay: 250 * time.Millisecond}
+			applyTimingOverrides(command, &cfg)
+			if cfg.TurnTimeout != tc.timeout || cfg.ResponseDelay != tc.delay {
+				t.Fatalf("got timeout %v, delay %v; want %v, %v", cfg.TurnTimeout, cfg.ResponseDelay, tc.timeout, tc.delay)
+			}
+		})
+	}
 }

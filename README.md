@@ -386,8 +386,8 @@ agents:
 orchestrator:
   mode: round-robin       # Conversation mode
   max_turns: 10          # Maximum conversation turns
-  turn_timeout: 30s      # Timeout per agent response
-  response_delay: 2s     # Delay between responses
+  turn_timeout: 30s      # Timeout per agent response (30s or bare seconds: 30)
+  response_delay: 2s     # Delay between responses (2s or bare seconds: 2)
   initial_prompt: "Let's start our discussion!"
 
 logging:
@@ -396,6 +396,9 @@ logging:
   show_metrics: true               # Display response metrics in TUI (time, tokens, cost)
   log_format: text                 # Log format (text or json)
 ```
+
+Explicit positive `--timeout` and `--delay` values (in seconds) override their YAML settings.
+When a flag is omitted, the corresponding YAML value is kept.
 
 ### Conversation Modes
 

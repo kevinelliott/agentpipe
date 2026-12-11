@@ -1,12 +1,56 @@
 package config
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/kevinelliott/agentpipe/pkg/agent"
 )
+
+func TestLoadOrchestratorDurations(t *testing.T) {
+	for _, example := range []struct {
+		name, values   string
+		timeout, delay time.Duration
+	}{
+		{"integer seconds", "  turn_timeout: 120\n  response_delay: 2\n", 120 * time.Second, 2 * time.Second},
+		{"duration strings", "  turn_timeout: 2m\n  response_delay: 250ms\n", 2 * time.Minute, 250 * time.Millisecond},
+		{"defaults", "  mode: round-robin\n", 30 * time.Second, time.Second},
+		{"integer alias", "  turn_timeout: &seconds 15\n  response_delay: *seconds\n", 15 * time.Second, 15 * time.Second},
+	} {
+		t.Run(example.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "agentpipe.yaml")
+			content := "agents:\n  - id: fixture\n    type: fixture\n    name: Fixture\norchestrator:\n" + example.values
+			if err := os.WriteFile(path, []byte(content), 0600); err != nil {
+				t.Fatal(err)
+			}
+			cfg, err := LoadConfig(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.Orchestrator.TurnTimeout != example.timeout || cfg.Orchestrator.ResponseDelay != example.delay {
+				t.Fatalf("got timeout %v, delay %v; want %v, %v", cfg.Orchestrator.TurnTimeout, cfg.Orchestrator.ResponseDelay, example.timeout, example.delay)
+			}
+		})
+	}
+}
+
+func TestLoadRejectsInvalidOrOverflowingOrchestratorDurations(t *testing.T) {
+	for _, invalid := range []string{"2.5", "lots", "9223372037"} {
+		t.Run(invalid, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "agentpipe.yaml")
+			yaml := "agents:\n  - id: fixture\n    type: fixture\n    name: Fixture\norchestrator:\n  turn_timeout: " + invalid + "\n"
+			if err := os.WriteFile(path, []byte(yaml), 0600); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := LoadConfig(path); err == nil || !strings.Contains(err.Error(), "failed to parse config file") {
+				t.Fatalf("LoadConfig error = %v, expected invalid duration", err)
+			}
+		})
+	}
+}
 
 func TestNewDefaultConfig(t *testing.T) {
 	cfg := NewDefaultConfig()
