@@ -32,8 +32,6 @@ var (
 	agents             []string
 	mode               string
 	maxTurns           int
-	turnTimeout        int
-	responseDelay      int
 	initialPrompt      string
 	useTUI             bool
 	healthCheckTimeout int
@@ -65,8 +63,8 @@ func init() {
 	runCmd.Flags().StringSliceVarP(&agents, "agents", "a", []string{}, "Agents to use (e.g., claude:Assistant1,gemini:Assistant2)")
 	runCmd.Flags().StringVarP(&mode, "mode", "m", "round-robin", "Conversation mode (round-robin, reactive, free-form)")
 	runCmd.Flags().IntVar(&maxTurns, "max-turns", 10, "Maximum number of conversation turns")
-	runCmd.Flags().IntVar(&turnTimeout, "timeout", 30, "Turn timeout in seconds")
-	runCmd.Flags().IntVar(&responseDelay, "delay", 1, "Delay between responses in seconds")
+	runCmd.Flags().Int("timeout", 30, "Turn timeout in seconds")
+	runCmd.Flags().Int("delay", 1, "Delay between responses in seconds")
 	runCmd.Flags().StringVarP(&initialPrompt, "prompt", "p", "", "Initial prompt to start the conversation")
 	runCmd.Flags().BoolVarP(&useTUI, "tui", "t", false, "Use TUI interface")
 	runCmd.Flags().Bool("skip-health-check", false, "Skip agent health checks (not recommended)")
@@ -82,6 +80,16 @@ func init() {
 	runCmd.Flags().BoolVar(&noSummary, "no-summary", false, "Disable conversation summary generation (overrides config)")
 	runCmd.Flags().StringVar(&summaryAgent, "summary-agent", "", "Agent to use for summary generation (default: gemini, overrides config)")
 	runCmd.Flags().BoolVar(&jsonOutput, "json", false, "Output events in JSON format (JSONL)")
+}
+
+func applyTimingOverrides(cmd *cobra.Command, cfg *config.OrchestratorConfig) {
+	flags := cmd.Flags()
+	if seconds, err := flags.GetInt("timeout"); err == nil && flags.Changed("timeout") && seconds > 0 {
+		cfg.TurnTimeout = time.Duration(seconds) * time.Second
+	}
+	if seconds, err := flags.GetInt("delay"); err == nil && flags.Changed("delay") && seconds > 0 {
+		cfg.ResponseDelay = time.Duration(seconds) * time.Second
+	}
 }
 
 func runConversation(cobraCmd *cobra.Command, args []string) {
@@ -131,12 +139,7 @@ func runConversation(cobraCmd *cobra.Command, args []string) {
 	if maxTurns > 0 {
 		cfg.Orchestrator.MaxTurns = maxTurns
 	}
-	if turnTimeout > 0 {
-		cfg.Orchestrator.TurnTimeout = time.Duration(turnTimeout) * time.Second
-	}
-	if responseDelay > 0 {
-		cfg.Orchestrator.ResponseDelay = time.Duration(responseDelay) * time.Second
-	}
+	applyTimingOverrides(cobraCmd, &cfg.Orchestrator)
 	if initialPrompt != "" {
 		cfg.Orchestrator.InitialPrompt = initialPrompt
 	}
