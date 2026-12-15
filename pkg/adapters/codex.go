@@ -136,6 +136,12 @@ func (c *CodexAgent) SendMessage(ctx context.Context, messages []agent.Message) 
 	duration := time.Since(startTime)
 
 	if err != nil {
+		// A canceled process can leave partial output from ordinary work.
+		// Keep the context error instead of interpreting that output as a CLI failure.
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return "", fmt.Errorf("codex execution interrupted: %w", ctxErr)
+		}
+
 		// Check for specific error patterns
 		outputStr := string(output)
 		if strings.Contains(outputStr, "404") || strings.Contains(outputStr, "not found") {
