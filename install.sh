@@ -53,25 +53,34 @@ if [ -z "$LATEST_RELEASE" ]; then
     exit 0
 fi
 
-# Download binary
-DOWNLOAD_URL="https://github.com/$REPO/releases/download/$LATEST_RELEASE/${BINARY_NAME}_${OS}_${ARCH}.tar.gz"
+# Release archives and their executables share the same platform suffix.
+ASSET_NAME="${BINARY_NAME}_${OS}_${ARCH}"
+DOWNLOAD_URL="https://github.com/$REPO/releases/download/$LATEST_RELEASE/$ASSET_NAME.tar.gz"
+WORK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/agentpipe-install.XXXXXX")
+trap 'rm -rf -- "$WORK_DIR"' EXIT
+ARCHIVE="$WORK_DIR/$ASSET_NAME.tar.gz"
+BINARY="$WORK_DIR/$BINARY_NAME"
 
 echo "📦 Downloading AgentPipe $LATEST_RELEASE..."
-curl -L -o /tmp/agentpipe.tar.gz "$DOWNLOAD_URL" 2>/dev/null || {
+curl -fL -o "$ARCHIVE" "$DOWNLOAD_URL" 2>/dev/null || {
     echo "❌ Download failed. Installing from source instead..."
     go install github.com/${REPO}@latest
     echo "✅ AgentPipe installed successfully!"
     exit 0
 }
 
-# Extract and install
-echo "📦 Installing to $INSTALL_DIR..."
-tar -xzf /tmp/agentpipe.tar.gz -C /tmp
-sudo mv /tmp/$BINARY_NAME $INSTALL_DIR/
-sudo chmod +x $INSTALL_DIR/$BINARY_NAME
+# Extract only the expected executable. Also accept archives using the plain
+# name, but never select another file from the archive.
+extract_binary() {
+    tar -xOzf "$ARCHIVE" "$1" > "$BINARY" 2>/dev/null && [ -s "$BINARY" ]
+}
+if ! extract_binary "$ASSET_NAME" && ! extract_binary "$BINARY_NAME"; then
+    echo "❌ No AgentPipe executable found in the $ASSET_NAME release archive." >&2
+    exit 1
+fi
 
-# Clean up
-rm /tmp/agentpipe.tar.gz
+echo "📦 Installing to $INSTALL_DIR..."
+sudo install -m 0755 "$BINARY" "$INSTALL_DIR/$BINARY_NAME"
 
 echo "✅ AgentPipe installed successfully!"
 echo "   Run 'agentpipe doctor' to check available agents"
