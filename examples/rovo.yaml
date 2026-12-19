@@ -1,0 +1,17 @@
+version: "1.0"
+
+agents:
+  - id: rovo-reviewer
+    type: rovo
+    name: Reviewer
+    prompt: "Give a concise answer without using tools."
+    model: auto
+
+orchestrator:
+  mode: round-robin
+  max_turns: 1
+  turn_timeout: 180s
+  initial_prompt: "What is one benefit of retrying requests with exponential backoff?"
+
+logging:
+  enabled: false

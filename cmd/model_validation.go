@@ -37,6 +37,7 @@ var agentModelSupport = map[string]ModelSupport{
 		Supported: true,
 		Required:  false,
 	},
+	"rovo": {Supported: true},
 	"qoder": {
 		Supported: true,
 		Required:  false,
