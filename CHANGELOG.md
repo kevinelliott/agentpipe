@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Add Atlassian Rovo CLI as a conversation agent with optional model selection (#34).
+
 ## [0.7.0] - 2025-01-27
 
 ### Added

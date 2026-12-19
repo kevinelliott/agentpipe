@@ -430,6 +430,7 @@ func TestValidateAgentType(t *testing.T) {
 		{"valid claude", "claude", false},
 		{"valid gemini", "gemini", false},
 		{"valid openrouter", "openrouter", false},
+		{"valid rovo", "rovo", false},
 		{"valid kimi", "kimi", false},
 		{"empty type", "", true},
 		{"unknown type", "nonexistent", true},
@@ -454,6 +455,7 @@ func TestValidateModelForAgent(t *testing.T) {
 		errContains string
 	}{
 		// Agents that support model
+		{"rovo with model", "rovo", "auto", false, ""},
 		{"claude with model", "claude", "claude-sonnet-4-5", false, ""},
 		{"claude without model", "claude", "", false, ""},
 		{"gemini with model", "gemini", "gemini-2.5-pro", false, ""},

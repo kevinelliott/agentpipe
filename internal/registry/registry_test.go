@@ -29,7 +29,7 @@ func TestGetAll(t *testing.T) {
 	}
 
 	// Verify we have the expected agents
-	expectedCount := 16 // Aider, Amp, Claude, Codex, Copilot, Continue, Crush, Cursor, Factory, Gemini, Groq, Kimi, OpenCode, Qoder, Qwen, Ollama
+	expectedCount := 17 // Aider, Amp, Claude, Codex, Copilot, Continue, Crush, Cursor, Factory, Gemini, Groq, Kimi, OpenCode, Qoder, Qwen, Rovo, Ollama
 	if len(agents) != expectedCount {
 		t.Errorf("Expected %d agents, got %d", expectedCount, len(agents))
 	}
@@ -75,6 +75,7 @@ func TestGetByCommand(t *testing.T) {
 		{"claude", false, "Claude"},
 		{"ollama", false, "Ollama"},
 		{"gemini", false, "Gemini"},
+		{"rovo", false, "Rovo"},
 		{"nonexistent", true, ""},
 	}
 

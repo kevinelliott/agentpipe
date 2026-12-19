@@ -41,6 +41,7 @@ All agents now use a **standardized interaction pattern** with structured three-
 - ✅ **OpenRouter** - Unified API access to 400+ models from multiple providers (API-based, no CLI required) 🌐 **API-based**
 - ✅ **Qoder** - Agentic coding platform with enhanced context engineering
 - ✅ **Qwen** (Alibaba) - Multilingual capabilities
+- ✅ **Rovo** (Atlassian) - Standalone CLI in non-interactive mode
 - ✅ **Ollama** - Local LLM support (planned)
 
 ## Features
@@ -227,6 +228,10 @@ AgentPipe requires at least one AI CLI tool to be installed:
   - Authenticate: Run `qodercli` and use `/login` command
   - Features: Enhanced context engineering, intelligent agents, MCP integration, built-in tools
 - [Qwen CLI](https://github.com/QwenLM/qwen-code) - `qwen`
+- [Rovo CLI](https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta) - `rovo`
+  - Sign in with `rovo login` and check that `rovo run --help` lists `--output-file`.
+  - Run `agentpipe run -c examples/rovo.yaml --max-turns 1 --timeout 180 --health-check-timeout 90 --no-stream --no-summary --no-log` or add `-a rovo:Reviewer` to a conversation.
+  - Each turn runs `rovo run` and delivers the completed reply in one chunk. The adapter does not enable automatic tool approval.
 - [Codex CLI](https://github.com/openai/codex-cli) - `codex`
   - Install: `npm install -g @openai/codex` or `brew install --cask codex`
   - Uses `codex exec` subcommand for non-interactive mode
@@ -312,6 +317,7 @@ AgentPipe supports three formats for specifying agents via the `--agents` / `-a`
 | `copilot` | ✅ Optional | No | `gpt-4o`, `gpt-4-turbo` |
 | `qwen` | ✅ Optional | No | `qwen-plus`, `qwen-turbo` |
 | `factory` | ✅ Optional | No | `claude-sonnet-4-5`, `gpt-4o` |
+| `rovo` | ✅ Optional | No | `auto` |
 | `qoder` | ✅ Optional | No | `claude-sonnet-4-5`, `gpt-4o` |
 | `codex` | ✅ Optional | No | `gpt-4o`, `gpt-4-turbo` |
 | `groq` | ✅ Optional | No | `llama3-70b`, `mixtral-8x7b` |

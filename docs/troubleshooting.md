@@ -177,6 +177,15 @@ orchestrator:
 
 ## Agent Communication Issues
 
+### Rovo starts but does not return an answer
+
+Check `rovo --version` and `rovo run --help` in the same environment as AgentPipe.
+Use a standalone Rovo CLI that supports `--output-file`. AgentPipe reads the
+final answer from that file so startup messages stay out of the conversation.
+If a turn times out, try the prompt directly in Rovo to check sign-in and tool
+permissions, then adjust `orchestrator.turn_timeout` for CLI startup and response time.
+See the [Rovo example](../examples/rovo.yaml).
+
 ### Issue: Agent CLI not found
 
 **Symptoms:**

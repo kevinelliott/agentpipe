@@ -313,6 +313,23 @@
       "requires_auth": false
     },
     {
+      "name": "Rovo",
+      "command": "rovo",
+      "description": "Atlassian Rovo CLI",
+      "docs": "https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta",
+      "install": {
+        "darwin": "See https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta",
+        "linux": "See https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta",
+        "windows": "See https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta"
+      },
+      "upgrade": {
+        "darwin": "rovo upgrade",
+        "linux": "rovo upgrade",
+        "windows": "rovo upgrade"
+      },
+      "requires_auth": true
+    },
+    {
       "name": "Ollama",
       "command": "ollama",
       "description": "Run large language models locally",
